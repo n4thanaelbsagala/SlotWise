@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs" // remove if your NestJS project uses ES modules
+}
+
+datasource db {
+  provider = "postgresql" // the URL is set in prisma.config.ts
+}
+
+enum Role {
+  CUSTOMER
+  OWNER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(CUSTOMER)
+  businesses   Business[]
+  bookings     Booking[]
+}
+
+model Business {
+  id           String         @id @default(uuid())
+  ownerId      String
+  owner        User           @relation(fields: [ownerId], references: [id])
+  name         String
+  category     String
+  address      String
+  description  String?
+  photoUrl     String?
+  isPublished  Boolean        @default(false) // hidden from Explore until true
+  timeZone     String // e.g. "America/Vancouver"
+  services     Service[]
+  availability Availability[]
+  timeOff      TimeOff[]
+  bookings     Booking[]
+}
+
+model Service {
+  id           String    @id @default(uuid())
+  businessId   String
+  business     Business  @relation(fields: [businessId], references: [id])
+  name         String
+  durationMin  Int
+  priceCents   Int
+  depositCents Int       @default(0)
+  bookings     Booking[]
+}
+
+model Availability {
+  id          String   @id @default(uuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id])
+  weekday     Int // 0 = Sunday
+  startMinute Int // minutes after local midnight, 540 = 9:00
+  endMinute   Int
+
+  @@index([businessId, weekday])
+}
+
+model TimeOff {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id])
+  startsAt   DateTime @db.Timestamptz(3)
+  endsAt     DateTime @db.Timestamptz(3)
+
+  @@index([businessId, startsAt])
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  customerId    String
+  customer      User          @relation(fields: [customerId], references: [id])
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id])
+  serviceId     String
+  service       Service       @relation(fields: [serviceId], references: [id])
+  startsAt      DateTime      @db.Timestamptz(3)
+  endsAt        DateTime      @db.Timestamptz(3)
+  status        BookingStatus @default(PENDING)
+  holdExpiresAt DateTime?     @db.Timestamptz(3)
+  priceCents    Int // copied from the service when booked
+  depositCents  Int // copied from the service when booked
+  payments      Payment[]
+
+  @@index([businessId, startsAt])
+  @@index([customerId])
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  stripeRef   String        @unique
+  amountCents Int
+  status      PaymentStatus @default(PENDING)
+}
