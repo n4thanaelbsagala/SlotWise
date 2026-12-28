@@ -5,7 +5,7 @@ import { AuthService } from './auth.service';
 
 @Module({
   imports: [
-    JwtModule.registerAsync({
+    JwtModule.registerAsync({ global: true,
       useFactory: () => ({
         secret: process.env.JWT_SECRET,
         signOptions: { expiresIn: '1h' },
