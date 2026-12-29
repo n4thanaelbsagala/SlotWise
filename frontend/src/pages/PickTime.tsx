@@ -1,13 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { get } from '../api';
-
-// Slots arrive in the business's local time, e.g. 2027-01-12T14:00:00.000-05:00
-function label(slot: string) {
-  const hour = Number(slot.slice(11, 13));
-  return `${hour % 12 || 12}:${slot.slice(14, 16)} ${hour < 12 ? 'AM' : 'PM'}`;
-}
+import { get, label } from '../api';
 
 export default function PickTime() {
   const { id, serviceId } = useParams();
@@ -39,6 +33,12 @@ export default function PickTime() {
         ))}
       </div>
       <p className="mt-3 text-sm text-gray-600">Times are in the business's local time.</p>
+      {selected && (
+        <Link to={`/business/${id}/time/${serviceId}/review?start=${encodeURIComponent(selected)}`}
+          className="mt-4 block rounded-xl bg-[#2542d0] py-3 text-center font-bold text-white">
+          Review booking
+        </Link>
+      )}
     </>
   );
 }
