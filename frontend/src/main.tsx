@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.css';
 import Business from './pages/Business';
 import Explore from './pages/Explore';
+import PickTime from './pages/PickTime';
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient()}>
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/" element={<Explore />} />
           <Route path="/business/:id" element={<Business />} />
+          <Route path="/business/:id/time/:serviceId" element={<PickTime />} />
         </Routes>
       </main>
     </BrowserRouter>
