@@ -7,6 +7,7 @@ import Business from './pages/Business';
 import Explore from './pages/Explore';
 import Login from './pages/Login';
 import MyBookings from './pages/MyBookings';
+import Owner from './pages/Owner';
 import PickTime from './pages/PickTime';
 import Review from './pages/Review';
 import Signup from './pages/Signup';
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/" element={<Explore />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/owner" element={<Owner />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="/business/:id" element={<Business />} />
           <Route path="/business/:id/time/:serviceId" element={<PickTime />} />

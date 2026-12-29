@@ -13,6 +13,7 @@ export default function Nav() {
     <nav className="mb-6 flex justify-between text-[#2542d0]">
       <Link to="/">Explore</Link>
       <Link to="/bookings">My bookings</Link>
+      <Link to="/owner">My business</Link>
       {loggedIn ? <button onClick={logOut}>Log out</button> : <Link to="/signup">Sign up</Link>}
     </nav>
   );
